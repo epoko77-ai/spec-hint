@@ -1,4 +1,4 @@
-# DSRA 0–8 Decision Criteria, 3-Tier Routing & Trap Cases (v0.2)
+# DSRA 0–8 Decision Criteria, 3-Tier Routing & Trap Cases (v0.2.2)
 
 ## 1. The DSRA 0–8 Quantitative Rubric
 
@@ -15,16 +15,15 @@ Score each axis from `0` to `2` (maximum total: `8`):
 
 ## 2. 3-Tier Routing + Hard VETO
 
-| Total Score / Condition | Tier | Output Label |
+| Total Score / Condition | Tier | Output Format (No Inner Parens, Reason ≤ 5 words / 15자) |
 | :--- | :--- | :--- |
-| **`0–2 / 8`** (and every axis ≤ 1) | **Tier 1 (`low`)** | `lightweight(<model>) / low` |
-| **`3–4 / 8`** (no Hard VETO) | **Tier 2 (`med`)** | `standard(<model>) / med` |
-| **`5–8 / 8`** OR **Hard VETO** | **Tier 3 (`high`)** | `full-spec(<model>) / high` |
-| Mixed / hidden coupling suspected | **Safety fallback** | `keep current — borderline` |
+| **`0–2 / 8`** (and every axis ≤ 1) | **Tier 1 (`low`)** | `[Spec Hint: low · Haiku · 1/8 D0S1R0A0 — typo & format]` |
+| **`3–4 / 8`** (no Hard VETO) | **Tier 2 (`med`)** | `[Spec Hint: med · Sonnet · 4/8 D1S1R1A1 — scoped tests]` |
+| **`5–8 / 8`** OR **Hard VETO** | **Tier 3 (`high`)** | `[Spec Hint: high · Opus · 4/8 D1S0R2A1 · VETO — billing SQL]` |
+| Mixed / hidden coupling suspected | **Safety fallback** | `[Spec Hint: keep current · 3/8 — borderline]` |
 
-### Hard VETO Rules (Force `full-spec / high` Regardless of Sum)
-- **`VETO:R2`**: Any task touching **security, auth, billing, DB migrations, destructive/irreversible ops, or external production state**, even if it looks like a 1-line edit.
-- **`VETO:bug`**: Concurrency/race conditions, flaky timing issues, or unknown-root-cause debugging.
+### Hard VETO Rules (Force `high` Regardless of Sum)
+- **`VETO`**: Any task touching **security, auth, billing, DB migrations, destructive/irreversible ops, or external production state**, or **concurrency / race / unknown-root-cause debugging**, even if it looks like a 1-line edit.
 - **Any single axis = 2 with score ≥ 3**: Never route to `low`.
 
 ### Retry-Loop Economics
@@ -36,22 +35,24 @@ A cheap model that misses on turn 1 and needs 3 correction turns burns **more to
 
 | Task | Naive Guess | DSRA Breakdown | Actual Verdict |
 | :--- | :--- | :--- | :--- |
-| *"Fix 1-line `WHERE` clause in `billing_cleanup.sql`"* | Looks tiny → `low` | `D1 · S0 · R2 · A1 = 4/8` (**`VETO:R2`**) | **`full-spec / high`** (irreversible data/billing risk) |
-| *"Convert 500-line JSON config to sorted YAML"* | Looks huge → `high` | `D0 · S0 · R0 · A0 = 0/8` | **`lightweight / low`** (mechanical + instant diff check) |
-| *"Change 1 parameter in shared `auth.ts`"* | Looks 1-file → `low` | `D1 · S2 · R2 · A1 = 6/8` (**`VETO:R2`**) | **`full-spec / high`** (breaks 18 callers + auth flow) |
-| *"Add unit tests for `formatInvoice()` (spec fixed)"* | Unclear | `D1 · S1 · R1 · A1 = 4/8` | **`standard / med`** (ideal Tier 2 sweet spot) |
+| *"Fix 1-line `WHERE` clause in `billing_cleanup.sql`"* | Looks tiny → `low` | `4/8 D1S0R2A1 · VETO` | **`high`** (irreversible data/billing risk) |
+| *"Convert 500-line JSON config to sorted YAML"* | Looks huge → `high` | `0/8 D0S0R0A0` | **`low`** (mechanical + instant diff check) |
+| *"Change 1 parameter in shared `auth.ts`"* | Looks 1-file → `low` | `6/8 D1S2R2A1 · VETO` | **`high`** (breaks 18 callers + auth flow) |
+| *"Add unit tests for `formatInvoice()` (spec fixed)"* | Unclear | `4/8 D1S1R1A1` | **`med`** (ideal Tier 2 sweet spot) |
 
 ---
 
-## 4. Platform 3-Tier Model Reference
+## 4. Platform 3-Tier Model Reference (Short Paren-Free Names)
 
-| Platform | Tier 1: `lightweight / low` | Tier 2: `standard / med` | Tier 3: `full-spec / high` |
+Use 1 short, parenthesis-free model name native to the current platform:
+
+| Platform | Tier 1: `low` / `경량` | Tier 2: `med` / `중간` | Tier 3: `high` / `풀스펙` |
 | :--- | :--- | :--- | :--- |
-| **Claude Code** | Claude Haiku | Claude Sonnet | Claude Opus |
-| **Codex CLI** | mini / low effort | standard / medium effort | pro / high effort |
-| **Antigravity (`agy`)** | Gemini Flash | Gemini Flash (High) | Gemini Pro / Neon (High) |
-| **Cursor** | Fast / mini tier | Standard tier | Max / top reasoning tier |
-| **ChatGPT / Claude Web** | Fast / Haiku / mini | Standard / Sonnet | Thinking / Pro / Opus |
+| **Claude Code** | `Haiku` | `Sonnet` | `Opus` |
+| **Codex CLI** | `GPT-5-mini` | `GPT-5` | `GPT-5-pro` |
+| **Antigravity (`agy`)** | `Flash` | `Flash-High` | `Pro` |
+| **Cursor** | `Fast` | `Standard` | `Max` |
+| **ChatGPT / Claude Web** | `Fast` | `Standard` | `Thinking` |
 
 ---
 

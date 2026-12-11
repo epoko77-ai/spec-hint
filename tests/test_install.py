@@ -34,8 +34,8 @@ class SpecHintInstallerTests(unittest.TestCase):
         frontmatter = skill_text.split("---", 2)[1]
         frontmatter_size = len(f"---{frontmatter}---".encode("utf-8"))
 
-        self.assertLess(en_size, 650)
-        self.assertLess(ko_size, 750)
+        self.assertLess(en_size, 620)
+        self.assertLess(ko_size, 700)
         self.assertLess(frontmatter_size, 350)
         self.assertLess(skill_size, 2200)
         self.assertIn("DSRA", ko_text)
@@ -93,7 +93,8 @@ class SpecHintInstallerTests(unittest.TestCase):
                 self.assertIn("<!-- spec-hint:start -->", text)
                 self.assertIn("<!-- spec-hint:end -->", text)
                 self.assertIn("권장 스펙", text)
-                self.assertIn("경량/low", text)
+                self.assertIn("경량", text)
+                self.assertIn("D?S?R?A?", text)
                 self.assertIn("DSRA", text)
                 self.assertIn("VETO", text)
                 backups = list(path.parent.glob(f"{path.name}.spec-hint.bak.*"))
@@ -120,7 +121,7 @@ class SpecHintInstallerTests(unittest.TestCase):
             text1 = claude_rule.read_text(encoding="utf-8")
             self.assertEqual(text1.count("<!-- spec-hint:start -->"), 1)
             self.assertIn("Spec Hint", text1)
-            self.assertIn("lightweight", text1)
+            self.assertIn("low|med|high", text1)
             self.assertIn("DSRA", text1)
             self.assertIn("VETO", text1)
 

@@ -1,14 +1,14 @@
 ---
 name: spec-hint
 description: Pre-task DSRA 0-8 spec audit (low/med/high + VETO), weekly calibration review, and install/toggle for the spec-hint global rule.
-version: 0.2.1
+version: 0.2.2
 ---
 
-# spec-hint (v0.2.1)
+# spec-hint (v0.2.2)
 
 ## Why Hybrid (Global Rule + Skill)
 
-Skills load on demand (**active**), whereas global rules apply on every turn (**passive**). `spec-hint` keeps a 4-line global rule (~160 tokens) for the per-turn DSRA footer, and keeps the full scoring matrix, trap cases, and pre-task audit workflow in this skill.
+Skills load on demand (**active**), whereas global rules apply on every turn (**passive**). `spec-hint` keeps a 4-line global rule (~140-180 tokens) for the per-turn DSRA footer, and keeps the full scoring matrix, trap cases, and pre-task audit workflow in this skill.
 
 ## Pre-Task DSRA Audit (On-Demand)
 
@@ -16,11 +16,11 @@ When asked what model/effort tier to use *before* starting a task:
 
 1. Read [references/criteria.md](./references/criteria.md) and score **D**, **S**, **R**, **A** (`0–2` each, total `0–8`).
 2. Check **Hard VETO** (`R=2` or concurrency/unknown-root-cause bugs) and **Retry-Loop Guard** (<85% 1-shot confidence → bump up 1 tier).
-3. Reply with one DSRA-scored line plus a 1-sentence justification:
-   - `[Spec Hint: lightweight(<model>) / low | X/8 (D·S·R·A) — <reason>]`
-   - `[Spec Hint: standard(<model>) / med | X/8 (D·S·R·A) — <reason>]`
-   - `[Spec Hint: full-spec(<model>) / high | X/8 (D·S·R·A) [· VETO:R2] — <reason>]`
-   - `[Spec Hint: keep current — borderline | X/8 (D·S·R·A) — <reason>]`
+3. Reply with one clean, zero-inner-paren line (1 short model name, reason ≤ 5 words / 15자):
+   - `[Spec Hint: low · <Model> · X/8 D?S?R?A? — short reason]`
+   - `[Spec Hint: med · <Model> · X/8 D?S?R?A? — short reason]`
+   - `[Spec Hint: high · <Model> · X/8 D?S?R?A? [· VETO] — short reason]`
+   - `[Spec Hint: keep current · X/8 — borderline]`
 
 ## Weekly Calibration Review (Optional)
 

@@ -16,10 +16,10 @@
 </p>
 
 ```text
-[Spec Hint: lightweight(Haiku / Flash) / low | 1/8 (D0·S1·R0·A0) — single-file typo & format]
-[Spec Hint: standard(Sonnet / Flash-High) / med | 4/8 (D1·S1·R1·A1) — scoped unit tests, fixed spec]
-[Spec Hint: full-spec(Opus / Pro) / high | 4/8 (D1·S0·R2·A1) · VETO:R2 — 1-line billing SQL fix]
-[Spec Hint: keep current — borderline | 3/8 (D1·S1·R1·A0) — verify shared utility callers]
+[Spec Hint: low · Haiku · 1/8 D0S1R0A0 — typo & format]
+[Spec Hint: med · Sonnet · 4/8 D1S1R1A1 — scoped tests]
+[Spec Hint: high · Opus · 4/8 D1S0R2A1 · VETO — billing SQL]
+[Spec Hint: keep current · 3/8 — borderline]
 ```
 
 ---
@@ -31,7 +31,7 @@ Most "model selection tips" fail because they rely on vague intuition (*"use a s
 `spec-hint` replaces guesswork with a **DSRA 0–8 quantitative rubric**, **3-tier routing (`low / med / high`)**, and a **Hard VETO safety gate**:
 - **Zero Quality Loss**: Hard VETO forces `full-spec / high` on security, auth, billing, DB, concurrency, or irreversible changes regardless of total score.
 - **Retry-Loop Economics**: If 1-shot success confidence on a lower tier is `<85%`, it bumps up 1 tier—because 3 failed cheap turns cost more than 1 clean shot.
-- **Tiny Turn-1 Footprint**: Strictly capped **4-line global rule** (`EN <650B / ~140 tok`, `KO <750B / ~180 tok`, skill Turn-1 header `~35 tok`, enforced by unit tests); the full matrix and trap cases live in an on-demand Agent Skill (`SKILL.md`).
+- **Tiny Turn-1 Footprint**: Strictly capped **4-line global rule** (`EN <620B / ~140 tok`, `KO <700B / ~180 tok`, skill Turn-1 header `~35 tok`, enforced by unit tests), outputting a single clean zero-paren line with a ≤5-word reason; the full matrix and trap cases live in an on-demand Agent Skill (`SKILL.md`).
 - **1-Command Clean Uninstall**: Remove the footer in seconds once your intuition is calibrated after 1–2 weeks.
 
 ---
@@ -102,10 +102,10 @@ Every task is scored `0–2` across four axes (**maximum 8 points**):
 
 | Task | Naive Guess | DSRA Score | Actual Verdict |
 | :--- | :--- | :--- | :--- |
-| *Fix 1-line `WHERE` in `billing_cleanup.sql`* | Looks tiny → `low` | `4/8 (D1·S0·R2·A1)` · **`VETO:R2`** | **`full-spec / high`** |
-| *Convert 500-line JSON to sorted YAML* | Looks huge → `high` | `0/8 (D0·S0·R0·A0)` | **`lightweight / low`** |
-| *Change 1 arg in shared `auth.ts` (18 callers)* | Looks 1-file → `low` | `6/8 (D1·S2·R2·A1)` · **`VETO:R2`** | **`full-spec / high`** |
-| *Add unit tests for fixed `formatInvoice()`* | Unclear | `4/8 (D1·S1·R1·A1)` | **`standard / med`** |
+| *Fix 1-line `WHERE` in `billing_cleanup.sql`* | Looks tiny → `low` | `4/8 D1S0R2A1` · **`VETO`** | **`high`** |
+| *Convert 500-line JSON to sorted YAML* | Looks huge → `high` | `0/8 D0S0R0A0` | **`low`** |
+| *Change 1 arg in shared `auth.ts` (18 callers)* | Looks 1-file → `low` | `6/8 D1S2R2A1` · **`VETO`** | **`high`** |
+| *Add unit tests for fixed `formatInvoice()`* | Unclear | `4/8 D1S1R1A1` | **`med`** |
 
 See [references/criteria.md](references/criteria.md) for the complete platform tier table and anti-patterns.
 
