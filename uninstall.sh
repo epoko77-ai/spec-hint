@@ -112,6 +112,7 @@ rule_paths_for_agent() {
   case "$agent" in
     claude)
       echo "$TARGET_HOME/.claude/CLAUDE.md"
+      echo "$TARGET_HOME/CLAUDE.md"
       ;;
     codex)
       echo "$TARGET_HOME/.codex/AGENTS.md"

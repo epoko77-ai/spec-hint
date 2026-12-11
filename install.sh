@@ -105,7 +105,7 @@ resolve_source_dir() {
   if [[ -n "$self_path" && -f "$self_path" ]]; then
     local script_dir
     script_dir="$(cd "$(dirname "$self_path")" && pwd)"
-    if [[ -f "$script_dir/rules/spec-hint.${LANG_CODE}.md" && -f "$script_dir/SKILL.md" ]]; then
+    if [[ -f "$script_dir/rules/spec-hint.${LANG_CODE}.md" && -f "$script_dir/SKILL.md" && -f "$script_dir/models.json" ]]; then
       echo "$script_dir"
       return 0
     fi
@@ -126,6 +126,7 @@ resolve_source_dir() {
   curl -fsSL "$RAW_BASE/rules/spec-hint.${LANG_CODE}.md" -o "$TMP_SRC_DIR/rules/spec-hint.${LANG_CODE}.md"
   curl -fsSL "$RAW_BASE/SKILL.md" -o "$TMP_SRC_DIR/SKILL.md"
   curl -fsSL "$RAW_BASE/references/criteria.md" -o "$TMP_SRC_DIR/references/criteria.md"
+  curl -fsSL "$RAW_BASE/models.json" -o "$TMP_SRC_DIR/models.json"
   echo "$TMP_SRC_DIR"
 }
 
@@ -178,7 +179,13 @@ rule_path_for_agent() {
   local agent="$1"
   case "$agent" in
     claude)
-      echo "$TARGET_HOME/.claude/CLAUDE.md"
+      if [[ -f "$TARGET_HOME/.claude/CLAUDE.md" ]]; then
+        echo "$TARGET_HOME/.claude/CLAUDE.md"
+      elif [[ -f "$TARGET_HOME/CLAUDE.md" ]]; then
+        echo "$TARGET_HOME/CLAUDE.md"
+      else
+        echo "$TARGET_HOME/.claude/CLAUDE.md"
+      fi
       ;;
     codex)
       echo "$TARGET_HOME/.codex/AGENTS.md"
@@ -255,6 +262,7 @@ SRC_DIR="$(resolve_source_dir)"
 RULE_SRC="$SRC_DIR/rules/spec-hint.${LANG_CODE}.md"
 SKILL_SRC="$SRC_DIR/SKILL.md"
 REF_SRC="$SRC_DIR/references/criteria.md"
+MODELS_SRC="$SRC_DIR/models.json"
 
 AGENTS_LIST=()
 while IFS= read -r a; do
@@ -267,8 +275,9 @@ upsert_rule() {
   local mode="apply"
   [[ $DRY_RUN -eq 1 ]] && mode="dry-run"
 
-  python3 - "$target" "$RULE_SRC" "$NO_BACKUP" "$mode" "$agent" <<'PY'
+  python3 - "$target" "$RULE_SRC" "$NO_BACKUP" "$mode" "$agent" "$MODELS_SRC" <<'PY'
 import datetime
+import json
 import re
 import shutil
 import sys
@@ -279,26 +288,18 @@ rule_src = Path(sys.argv[2])
 no_backup = sys.argv[3] == "1"
 dry_run = sys.argv[4] == "dry-run"
 agent = sys.argv[5]
+models_src = Path(sys.argv[6])
 
 START = "<!-- spec-hint:start -->"
 END = "<!-- spec-hint:end -->"
 
-NATIVE_EN = {
-    "claude": "Haiku/Sonnet/Opus only",
-    "codex": "GPT-5-mini/GPT-5/GPT-5-pro only",
-    "agy": "Flash/Flash-High/Pro only",
-}
-NATIVE_KO = {
-    "claude": "Haiku·Sonnet·Opus 중 1개",
-    "codex": "GPT-5-mini·GPT-5·GPT-5-pro 중 1개",
-    "agy": "Flash·Flash-High·Pro 중 1개",
-}
-
 body = rule_src.read_text(encoding="utf-8").strip()
-if agent in NATIVE_EN:
-    body = body.replace("1 native model", NATIVE_EN[agent])
-if agent in NATIVE_KO:
-    body = body.replace("현재 툴 모델 1개", NATIVE_KO[agent])
+platforms = json.loads(models_src.read_text(encoding="utf-8")).get("platforms", {})
+if agent in platforms:
+    cfg = platforms[agent]
+    triple = f"{cfg['light']} / {cfg['workhorse']} / {cfg['heavy']}"
+    body = body.replace("L/W/H: 1 native model", f"L/W/H: {triple}")
+    body = body.replace("소/주/헤: 현재 툴 모델", f"소/주/헤: {triple}")
 block = f"{START}\n{body}\n{END}\n"
 
 if target.exists():

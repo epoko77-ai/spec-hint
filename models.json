@@ -1,0 +1,26 @@
+{
+  "updated": "2026-12",
+  "platforms": {
+    "claude": {
+      "label": "Claude Code",
+      "light": "Haiku 5.5",
+      "workhorse": "Sonnet 5.5",
+      "heavy": "Opus 5.5",
+      "efforts": ["low", "medium", "high", "xhigh"]
+    },
+    "codex": {
+      "label": "Codex CLI",
+      "light": "GPT-6 Luna",
+      "workhorse": "GPT-6.2 Sol",
+      "heavy": "GPT-6.2 Astra",
+      "efforts": ["low", "medium", "high", "xhigh"]
+    },
+    "agy": {
+      "label": "Antigravity",
+      "light": "Hydrogen",
+      "workhorse": "Neon",
+      "heavy": "Carbon",
+      "efforts": ["low", "medium", "high", "xhigh"]
+    }
+  }
+}

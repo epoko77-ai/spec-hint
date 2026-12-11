@@ -1,63 +1,63 @@
-# DSRA 0–8 Decision Criteria, 3-Tier Routing & Trap Cases (v0.2.2)
+# 2D DSRA Criteria, 2026-12 Model Catalog & Trap Cases (v0.3.0)
 
-## 1. The DSRA 0–8 Quantitative Rubric
+## 1. The DSRA 0–2 × 4 Rubric
 
-Score each axis from `0` to `2` (maximum total: `8`):
+Score each axis from `0` to `2` (total `0–8`):
 
 | Axis | `0` (Minimal) | `1` (Moderate) | `2` (High / Critical) |
 | :--- | :--- | :--- | :--- |
-| **D — Depth** *(Reasoning & tracing)* | 1-step direct lookup or mechanical transform | 2–3 step scoped implementation inside known patterns | Multi-hypothesis root-cause tracing or architecture trade-offs |
+| **D — Depth** *(Reasoning & tracing)* | 1-step lookup or mechanical transform | 2–3 step scoped work inside known patterns | Multi-hypothesis root-cause tracing or architecture trade-offs |
 | **S — Scope** *(Blast radius & coupling)* | Isolated single file or short snippet | 2–3 files, or caller/test verification required | Shared interface, cross-module coupling, or heavy long context |
 | **R — Risk** *(Failure cost × irreversibility)* | Mistakes are immediately visible; 1-sec rollback | Caught reliably by compiler, linter, or unit tests | Silent corruption, security, auth, billing, DB, or external state change |
 | **A — Ambiguity** *(Spec clarity)* | Exact inputs, outputs, and file paths specified | Minor conventions or local choices left open | Open-ended goal requiring structure and edge-case design |
 
 ---
 
-## 2. 3-Tier Routing + Hard VETO
+## 2. 2D Routing: `Model Size × Reasoning Effort`
 
-| Total Score / Condition | Tier | Output Format (No Inner Parens, Reason ≤ 5 words / 15자) |
+Separating **Model Size** (`S + R + A`) from **Reasoning Effort** (`D`) avoids both overthinking simple wide tasks and burning Heavy-model quota on narrow algorithmic puzzles.
+
+| Dimension | Inputs | Mapping |
 | :--- | :--- | :--- |
-| **`0–2 / 8`** (and every axis ≤ 1) | **Tier 1 (`low`)** | `[Spec Hint: low · Haiku · 1/8 D0S1R0A0 — typo & format]` |
-| **`3–4 / 8`** (no Hard VETO) | **Tier 2 (`med`)** | `[Spec Hint: med · Sonnet · 4/8 D1S1R1A1 — scoped tests]` |
-| **`5–8 / 8`** OR **Hard VETO** | **Tier 3 (`high`)** | `[Spec Hint: high · Opus · 4/8 D1S0R2A1 · VETO — billing SQL]` |
-| Mixed / hidden coupling suspected | **Safety fallback** | `[Spec Hint: keep current · 3/8 — borderline]` |
+| **Model Tier** | `S + R + A` (`0–6`) + VETO | `0–1` → **Light** · `2–4` → **Workhorse** · `5–6` or **VETO** → **Heavy** |
+| **Reasoning Effort** | `D` (`0–2`) + VETO | `0` → `low` · `1` → `medium` · `2` → `high` · `2 + VETO` → `xhigh` |
+| **Safety Fallback** | Uncertain / hidden coupling | `keep current — borderline` |
 
-### Hard VETO Rules (Force `high` Regardless of Sum)
-- **`VETO`**: Any task touching **security, auth, billing, DB migrations, destructive/irreversible ops, or external production state**, or **concurrency / race / unknown-root-cause debugging**, even if it looks like a 1-line edit.
-- **Any single axis = 2 with score ≥ 3**: Never route to `low`.
+### Hard VETO & Retry-Loop Guard
+- **`VETO`**: `R=2` (security, auth, billing, DB migration, destructive/irreversible external state) or concurrency/race/unknown-root-cause bugs **force Heavy model**, and **`D=2 + VETO` escalates effort to `xhigh`**.
+- **Retry-Loop Guard**: If 1-shot success confidence is `< 85%`, bump +1 step (1 clean shot beats 3 cheap retry turns).
 
-### Retry-Loop Economics
-A cheap model that misses on turn 1 and needs 3 correction turns burns **more total tokens and wall-clock time** than running a higher tier once cleanly. Whenever 1-shot success confidence on a lower tier is **< 85%**, bump up 1 tier.
+### Why 2D Beats Single-Axis Tiers
+- *Workhorse + `low`* (`D0S2R0A1`): Wide multi-file summary without overthinking latency.
+- *Workhorse + `high`* (`D2S1R1A0`): Tricky local algorithm/off-by-one bug where reasoning depth matters more than Heavy model context.
+- *Heavy + `medium`* (`D1S2R1A2`): Cross-module structural design needing flagship breadth without `xhigh` latency.
+- *Heavy + `xhigh` · `VETO`* (`D2S2R2A1`): Auth/billing concurrency bug where missed edge cases are costly.
 
 ---
 
-## 3. Trap Cases (Why Length ≠ Difficulty)
+## 3. 2026-12 Platform Model Catalog (`models.json`)
 
-| Task | Naive Guess | DSRA Breakdown | Actual Verdict |
+Edit [models.json](../models.json) as the single source of truth when platforms ship new models:
+
+| Platform | Light (`S+R+A: 0–1`) | Workhorse (`S+R+A: 2–4`) | Heavy (`S+R+A: 5–6` / `VETO`) | Effort Levels |
+| :--- | :--- | :--- | :--- | :--- |
+| **Claude Code** | **Haiku 5.5** *(fast sub-agent / effort-capable)* | **Sonnet 5.5** *(everyday coding all-rounder)* | **Opus 5.5** *(deep architecture & refactors)* | `low · medium · high · xhigh` *(+max)* |
+| **Codex CLI** | **GPT-6 Luna** *(high-volume fast routing)* | **GPT-6.2 Sol** *(workhorse, ~1/5 Astra cost)* | **GPT-6.2 Astra** *(flagship cyber/complex coding)* | `low · medium · high · xhigh` *(+max)* |
+| **Antigravity (`agy`)** | **Hydrogen** *(rapid everyday execution)* | **Neon** *(Carbon-distilled high-efficiency workhorse)* | **Carbon** *(flagship heavy research & long-horizon)* | `low · medium · high · xhigh` |
+
+---
+
+## 4. Trap Cases (Length ≠ Difficulty)
+
+| Task | Naive Guess | 2D DSRA Breakdown | Actual Verdict |
 | :--- | :--- | :--- | :--- |
-| *"Fix 1-line `WHERE` clause in `billing_cleanup.sql`"* | Looks tiny → `low` | `4/8 D1S0R2A1 · VETO` | **`high`** (irreversible data/billing risk) |
-| *"Convert 500-line JSON config to sorted YAML"* | Looks huge → `high` | `0/8 D0S0R0A0` | **`low`** (mechanical + instant diff check) |
-| *"Change 1 parameter in shared `auth.ts`"* | Looks 1-file → `low` | `6/8 D1S2R2A1 · VETO` | **`high`** (breaks 18 callers + auth flow) |
-| *"Add unit tests for `formatInvoice()` (spec fixed)"* | Unclear | `4/8 D1S1R1A1` | **`med`** (ideal Tier 2 sweet spot) |
+| *Fix 1-line `WHERE` in `billing_cleanup.sql`* | Looks tiny → Light + `low` | `D1S0R2A1` · **`VETO`** | **`Heavy` · `medium`** *(e.g. `Opus 5.5 · medium`)* |
+| *Convert 500-line JSON config to sorted YAML* | Looks huge → Heavy + `high` | `D0S0R0A0` | **`Light` · `low`** *(e.g. `Hydrogen · low`)* |
+| *Fix subtle local pagination bug in `parser.ts`* | Needs Heavy model? | `D2S1R1A0` | **`Workhorse` · `high`** *(e.g. `GPT-6.2 Sol · high`)* |
+| *Auth token refresh race across 4 services* | Standard bugfix? | `D2S2R2A1` · **`VETO`** | **`Heavy` · `xhigh`** *(e.g. `Opus 5.5 · xhigh`)* |
 
 ---
 
-## 4. Platform 3-Tier Model Reference (Strictly Native Per Agent)
+## 5. Prompt Cache Protection
 
-Always use **only** the model names native to the current platform—never recommend another vendor's model (e.g., never mention `Opus` in Antigravity or `Flash` in Claude Code):
-
-| Platform | Tier 1: `low` / `경량` | Tier 2: `med` / `중간` | Tier 3: `high` / `풀스펙` |
-| :--- | :--- | :--- | :--- |
-| **Claude Code** | `Haiku` | `Sonnet` | `Opus` |
-| **Codex CLI** | `GPT-5-mini` | `GPT-5` | `GPT-5-pro` |
-| **Antigravity (`agy`)** | `Flash` | `Flash-High` | `Pro` |
-| **Cursor** | `Fast` | `Standard` | `Max` |
-| **ChatGPT / Claude Web** | `Fast` | `Standard` | `Thinking` |
-
----
-
-## 5. Prompt Cache Protection & Anti-Patterns
-
-- **Next fresh session only**: Switching models, rules, or tools mid-session breaks the active prompt cache prefix. Use the DSRA hint to pick the preset for your **next fresh session** on similar work.
-- **Do not gamify downgrades**: Never lower effort to chase `low` tags on verification-heavy tasks.
-- **Remove when calibrated**: After 1–2 weeks, once DSRA intuition becomes second nature, run `./uninstall.sh --rule-only` to drop the footer cleanly.
+Never swap models or rules mid-session (it breaks the active prompt cache prefix). Use the 1-line hint when opening your **next fresh session** on similar work, and run `./uninstall.sh --rule-only` once calibrated after 1–2 weeks.
