@@ -4,6 +4,16 @@
 
 [English](README.md) · **한국어**
 
+[![Turn-1: ~110 tok](https://img.shields.io/badge/Turn--1-~110_tok-10B981.svg)](#동작-원리)
+[![Agents: Claude · Codex · agy](https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20agy-6366F1.svg)](#빠른-설치)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+<p align="center">
+  <img src="assets/demo.gif" alt="spec-hint 15초 데모" width="840" />
+  <br />
+  <sub>15초 데모 · 한 줄 설치, 4축 자동 판정, 다음 세션 스펙 캘리브레이션</sub>
+</p>
+
 ```text
 [권장 스펙: 경량(Haiku / Flash) / low — 단순 문구 정리 및 단일 파일 요약]
 [권장 스펙: 풀스펙(Opus / Pro) / high — 다중 모듈 의존성 분석 및 원인 불명 버그 디버깅]

@@ -4,6 +4,16 @@
 
 **English** · [한국어](README.ko.md)
 
+[![Turn-1: ~110 tok](https://img.shields.io/badge/Turn--1-~110_tok-10B981.svg)](#how-it-works)
+[![Agents: Claude · Codex · agy](https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20agy-6366F1.svg)](#quick-install)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+<p align="center">
+  <img src="assets/demo.gif" alt="spec-hint 15s demo" width="840" />
+  <br />
+  <sub>15s demo · 1-line install, 4-axis task routing, and next-session calibration</sub>
+</p>
+
 ```text
 [Spec Hint: lightweight(Haiku) / low — simple formatting and single-file summary]
 [Spec Hint: full-spec(Opus) / high — cross-module dependency analysis and root-cause debugging]
