@@ -1,0 +1,208 @@
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+INSTALL_SH = REPO_ROOT / "install.sh"
+UNINSTALL_SH = REPO_ROOT / "uninstall.sh"
+
+
+def run_script(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(script), *args],
+        cwd=str(REPO_ROOT),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+class SpecHintInstallerTests(unittest.TestCase):
+    def test_shell_syntax(self) -> None:
+        for script in (INSTALL_SH, UNINSTALL_SH):
+            res = subprocess.run(["bash", "-n", str(script)], text=True, capture_output=True, check=False)
+            self.assertEqual(res.returncode, 0, msg=f"bash -n failed for {script}: {res.stderr}")
+
+    def test_token_footprint_budget(self) -> None:
+        ko_size = (REPO_ROOT / "rules" / "spec-hint.ko.md").stat().st_size
+        en_size = (REPO_ROOT / "rules" / "spec-hint.en.md").stat().st_size
+        skill_size = (REPO_ROOT / "SKILL.md").stat().st_size
+        self.assertLess(ko_size, 1200)
+        self.assertLess(en_size, 1200)
+        self.assertLess(skill_size, 2500)
+
+    def test_dry_run_no_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            (home / ".codex").mkdir()
+            (home / ".gemini" / "config").mkdir(parents=True)
+
+            res = run_script(INSTALL_SH, "--home", str(home), "--lang", "ko", "--dry-run")
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            self.assertIn("[dry-run]", res.stdout)
+            self.assertFalse((home / ".claude" / "CLAUDE.md").exists())
+            self.assertFalse((home / ".codex" / "AGENTS.md").exists())
+            self.assertFalse((home / ".gemini" / "config" / "GEMINI.md").exists())
+            self.assertFalse((home / ".claude" / "skills" / "spec-hint").exists())
+
+            ures = run_script(UNINSTALL_SH, "--home", str(home), "--dry-run")
+            self.assertEqual(ures.returncode, 0, msg=ures.stderr)
+
+    def test_auto_detect_and_preserve_existing_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            claude_rule = home / ".claude" / "CLAUDE.md"
+            codex_rule = home / ".codex" / "AGENTS.md"
+            agy_rule = home / ".gemini" / "config" / "GEMINI.md"
+
+            claude_orig = "# Claude User Rules\nAlways run pytest.\n"
+            codex_orig = "# Codex Rules\nPrefer rg.\n"
+            agy_orig = "# Antigravity Rules\nKeep responses concise.\n"
+
+            for path, content in (
+                (claude_rule, claude_orig),
+                (codex_rule, codex_orig),
+                (agy_rule, agy_orig),
+            ):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+
+            res = run_script(INSTALL_SH, "--home", str(home), "--lang", "ko")
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+            for path, orig in (
+                (claude_rule, claude_orig),
+                (codex_rule, codex_orig),
+                (agy_rule, agy_orig),
+            ):
+                text = path.read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(orig))
+                self.assertIn("<!-- spec-hint:start -->", text)
+                self.assertIn("<!-- spec-hint:end -->", text)
+                self.assertIn("권장 스펙 메모", text)
+                backups = list(path.parent.glob(f"{path.name}.spec-hint.bak.*"))
+                self.assertEqual(len(backups), 1)
+                self.assertEqual(backups[0].read_text(encoding="utf-8"), orig)
+
+            for sdir in (
+                home / ".claude" / "skills" / "spec-hint",
+                home / ".codex" / "skills" / "spec-hint",
+                home / ".gemini" / "skills" / "spec-hint",
+            ):
+                self.assertTrue((sdir / "SKILL.md").is_file())
+                self.assertTrue((sdir / "references" / "criteria.md").is_file())
+
+    def test_idempotent_install_and_lang_switch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            claude_rule = home / ".claude" / "CLAUDE.md"
+            claude_rule.write_text("# My Header\n", encoding="utf-8")
+
+            res1 = run_script(INSTALL_SH, "--home", str(home), "--lang", "en", "--no-backup")
+            self.assertEqual(res1.returncode, 0, msg=res1.stderr)
+            text1 = claude_rule.read_text(encoding="utf-8")
+            self.assertEqual(text1.count("<!-- spec-hint:start -->"), 1)
+            self.assertIn("Spec Hint", text1)
+
+            res2 = run_script(INSTALL_SH, "--home", str(home), "--lang", "ko", "--no-backup")
+            self.assertEqual(res2.returncode, 0, msg=res2.stderr)
+            text2 = claude_rule.read_text(encoding="utf-8")
+            self.assertEqual(text2.count("<!-- spec-hint:start -->"), 1)
+            self.assertEqual(text2.count("<!-- spec-hint:end -->"), 1)
+            self.assertIn("권장 스펙 메모", text2)
+            self.assertNotIn("## Spec Hint", text2)
+
+    def test_status_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+
+            before = run_script(INSTALL_SH, "--home", str(home), "--status")
+            self.assertEqual(before.returncode, 0, msg=before.stderr)
+            self.assertIn("not installed", before.stdout)
+
+            run_script(INSTALL_SH, "--home", str(home), "--lang", "en")
+            after = run_script(INSTALL_SH, "--home", str(home), "--status")
+            self.assertEqual(after.returncode, 0, msg=after.stderr)
+            self.assertIn("rule : installed", after.stdout)
+            self.assertIn("skill: installed", after.stdout)
+
+    def test_uninstall_restores_exact_user_content(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            claude_rule = home / ".claude" / "CLAUDE.md"
+            codex_rule = home / ".codex" / "AGENTS.md"
+            agy_rule = home / ".gemini" / "config" / "GEMINI.md"
+
+            originals = {
+                claude_rule: "# Claude\nRule 1\n",
+                codex_rule: "# Codex\nRule A\nRule B\n",
+                agy_rule: "# AGY\nKeep concise.\n",
+            }
+            for path, content in originals.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+
+            res_in = run_script(INSTALL_SH, "--home", str(home), "--lang", "ko")
+            self.assertEqual(res_in.returncode, 0, msg=res_in.stderr)
+
+            res_out = run_script(UNINSTALL_SH, "--home", str(home))
+            self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
+
+            for path, orig in originals.items():
+                self.assertEqual(path.read_text(encoding="utf-8"), orig)
+                self.assertNotIn("<!-- spec-hint:start -->", path.read_text(encoding="utf-8"))
+
+            for sdir in (
+                home / ".claude" / "skills" / "spec-hint",
+                home / ".codex" / "skills" / "spec-hint",
+                home / ".gemini" / "skills" / "spec-hint",
+            ):
+                self.assertFalse(sdir.exists())
+
+    def test_symlink_safety_on_uninstall(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            external_target = home / "external-skill-source"
+            external_target.mkdir()
+            sentinel = external_target / "KEEP_ME.txt"
+            sentinel.write_text("do not delete", encoding="utf-8")
+
+            gemini_skills = home / ".gemini" / "skills"
+            gemini_skills.mkdir(parents=True)
+            linked = gemini_skills / "spec-hint"
+            linked.symlink_to(external_target)
+
+            res_in = run_script(INSTALL_SH, "--home", str(home), "--agents", "agy", "--skill-only")
+            self.assertEqual(res_in.returncode, 0, msg=res_in.stderr)
+            self.assertIn("symlink", res_in.stdout)
+            self.assertTrue(linked.is_symlink())
+
+            res_out = run_script(UNINSTALL_SH, "--home", str(home), "--agents", "agy")
+            self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
+            self.assertFalse(linked.exists() or linked.is_symlink())
+            self.assertTrue(sentinel.is_file())
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "do not delete")
+
+    def test_agy_fallback_gemini_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".gemini").mkdir()
+
+            res_in = run_script(INSTALL_SH, "--home", str(home), "--agents", "agy", "--lang", "en")
+            self.assertEqual(res_in.returncode, 0, msg=res_in.stderr)
+            fallback_rule = home / ".gemini" / "GEMINI.md"
+            self.assertTrue(fallback_rule.is_file())
+            self.assertIn("<!-- spec-hint:start -->", fallback_rule.read_text(encoding="utf-8"))
+
+            res_out = run_script(UNINSTALL_SH, "--home", str(home), "--agents", "agy")
+            self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
+            self.assertFalse(fallback_rule.exists())
+            self.assertFalse((home / ".gemini" / "skills" / "spec-hint").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
