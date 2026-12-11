@@ -1,6 +1,4 @@
-## Spec Hint (spec-hint v0.2)
-
-- **Zero Quality Loss & Retry-Loop Guard**: Never downgrade core work (design, debugging, security, irreversible changes) or skip verification. If 1-shot success confidence on a lower tier is <85%, bump up 1 tier (retries cost more than 1 clean shot).
-- **DSRA 8-Point Rubric (0–2 each)**: **D** (reasoning depth) · **S** (blast radius & coupling) · **R** (failure cost × irreversibility) · **A** (requirement ambiguity).
-- **3-Tier Routing + Hard VETO**: `0–2/8` (no axis=2) → `lightweight/low`, `3–4/8` → `standard/med`, `5–8/8` → `full-spec/high`. **Hard VETO**: `R=2` (security, auth, billing, DB, irreversible state) or concurrency/unknown-root-cause bugs force `full-spec/high` regardless of sum. If uncertain, output `keep current — borderline`.
-- **1-Line Post-Task Note**: Append 1 line to every non-chitchat task reply using current platform model names: `[Spec Hint: lightweight(<model>) / low | 1/8 (D0·S1·R0·A0) — reason]`, `[Spec Hint: standard(<model>) / med | 4/8 (D1·S1·R1·A1) — reason]`, `[Spec Hint: full-spec(<model>) / high | 7/8 (D2·S2·R2·A1) · VETO:R2 — reason]`, or `[Spec Hint: keep current — borderline | 3/8 (D1·S1·R1·A0) — reason]`. Use for the next fresh session, not mid-session switching.
+## spec-hint (DSRA 0–8)
+- Score non-chitchat replies on **D**epth · **S**cope · **R**isk · **A**mbiguity (0–2 each; never downgrade core work or skip verification; bump +1 tier if <85% 1-shot confidence).
+- Route: `0–2` (all ≤1)→`low`, `3–4`→`med`, `5–8` or **VETO** (`R=2` security/auth/billing/DB/irreversible, or race/unknown bug)→`high`; uncertain→`keep current — borderline`.
+- Append 1 line (for next session, using current platform model): `[Spec Hint: <lightweight|standard|full-spec>(<model>) / <low|med|high> | X/8 (D·S·R·A) [· VETO:R2] — reason]` or `[Spec Hint: keep current — borderline | X/8]`.

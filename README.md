@@ -31,7 +31,7 @@ Most "model selection tips" fail because they rely on vague intuition (*"use a s
 `spec-hint` replaces guesswork with a **DSRA 0–8 quantitative rubric**, **3-tier routing (`low / med / high`)**, and a **Hard VETO safety gate**:
 - **Zero Quality Loss**: Hard VETO forces `full-spec / high` on security, auth, billing, DB, concurrency, or irreversible changes regardless of total score.
 - **Retry-Loop Economics**: If 1-shot success confidence on a lower tier is `<85%`, it bumps up 1 tier—because 3 failed cheap turns cost more than 1 clean shot.
-- **Tiny Turn-1 Footprint**: Only **4 bullet points (~160 tokens)** in your global rule; the full matrix and trap cases live in an on-demand Agent Skill (`SKILL.md`).
+- **Tiny Turn-1 Footprint**: Strictly capped **4-line global rule** (`EN <650B / ~140 tok`, `KO <750B / ~180 tok`, skill Turn-1 header `~35 tok`, enforced by unit tests); the full matrix and trap cases live in an on-demand Agent Skill (`SKILL.md`).
 - **1-Command Clean Uninstall**: Remove the footer in seconds once your intuition is calibrated after 1–2 weeks.
 
 ---

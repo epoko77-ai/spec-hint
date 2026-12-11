@@ -1,15 +1,10 @@
 ---
 name: spec-hint
-description: >-
-  Score tasks on the DSRA 0-8 rubric (3 tiers: low/med/high + Hard VETO) before
-  starting, review weekly calibration patterns, or install and toggle the
-  ultra-lightweight spec-hint global rule across Claude Code, Codex CLI, and
-  Antigravity. Always-on 1-line footers live in the global rule; load this
-  skill for pre-task DSRA audits and management.
-version: 0.2.0
+description: Pre-task DSRA 0-8 spec audit (low/med/high + VETO), weekly calibration review, and install/toggle for the spec-hint global rule.
+version: 0.2.1
 ---
 
-# spec-hint (v0.2)
+# spec-hint (v0.2.1)
 
 ## Why Hybrid (Global Rule + Skill)
 

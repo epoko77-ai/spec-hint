@@ -27,12 +27,17 @@ class SpecHintInstallerTests(unittest.TestCase):
     def test_token_footprint_budget(self) -> None:
         ko_text = (REPO_ROOT / "rules" / "spec-hint.ko.md").read_text(encoding="utf-8")
         en_text = (REPO_ROOT / "rules" / "spec-hint.en.md").read_text(encoding="utf-8")
+        skill_text = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
         ko_size = len(ko_text.encode("utf-8"))
         en_size = len(en_text.encode("utf-8"))
-        skill_size = (REPO_ROOT / "SKILL.md").stat().st_size
-        self.assertLess(ko_size, 1600)
-        self.assertLess(en_size, 1500)
-        self.assertLess(skill_size, 3000)
+        skill_size = len(skill_text.encode("utf-8"))
+        frontmatter = skill_text.split("---", 2)[1]
+        frontmatter_size = len(f"---{frontmatter}---".encode("utf-8"))
+
+        self.assertLess(en_size, 650)
+        self.assertLess(ko_size, 750)
+        self.assertLess(frontmatter_size, 350)
+        self.assertLess(skill_size, 2200)
         self.assertIn("DSRA", ko_text)
         self.assertIn("VETO", ko_text)
         self.assertIn("DSRA", en_text)
@@ -87,7 +92,8 @@ class SpecHintInstallerTests(unittest.TestCase):
                 self.assertTrue(text.startswith(orig))
                 self.assertIn("<!-- spec-hint:start -->", text)
                 self.assertIn("<!-- spec-hint:end -->", text)
-                self.assertIn("권장 스펙 메모", text)
+                self.assertIn("권장 스펙", text)
+                self.assertIn("경량/low", text)
                 self.assertIn("DSRA", text)
                 self.assertIn("VETO", text)
                 backups = list(path.parent.glob(f"{path.name}.spec-hint.bak.*"))
@@ -114,6 +120,7 @@ class SpecHintInstallerTests(unittest.TestCase):
             text1 = claude_rule.read_text(encoding="utf-8")
             self.assertEqual(text1.count("<!-- spec-hint:start -->"), 1)
             self.assertIn("Spec Hint", text1)
+            self.assertIn("lightweight", text1)
             self.assertIn("DSRA", text1)
             self.assertIn("VETO", text1)
 
@@ -122,8 +129,8 @@ class SpecHintInstallerTests(unittest.TestCase):
             text2 = claude_rule.read_text(encoding="utf-8")
             self.assertEqual(text2.count("<!-- spec-hint:start -->"), 1)
             self.assertEqual(text2.count("<!-- spec-hint:end -->"), 1)
-            self.assertIn("권장 스펙 메모", text2)
-            self.assertNotIn("## Spec Hint", text2)
+            self.assertIn("권장 스펙", text2)
+            self.assertNotIn("Spec Hint:", text2)
 
     def test_status_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
