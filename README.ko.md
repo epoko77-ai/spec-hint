@@ -16,9 +16,15 @@
 </p>
 
 ```text
-[권장 스펙: 경량 · Flash · 1/8 D0S1R0A0 — 단순 오타 수정]
-[권장 스펙: 중간 · Sonnet · 4/8 D1S1R1A1 — 확정 스펙 테스트]
+# Claude Code (Haiku · Sonnet · Opus)
+[권장 스펙: 경량 · Haiku · 1/8 D0S1R0A0 — 단순 오타 수정]
 [권장 스펙: 풀스펙 · Opus · 4/8 D1S0R2A1 · VETO — 결제 SQL 수정]
+
+# Codex CLI (GPT-5-mini · GPT-5 · GPT-5-pro)
+[권장 스펙: 중간 · GPT-5 · 4/8 D1S1R1A1 — 확정 스펙 테스트]
+
+# Antigravity / agy (Flash · Flash-High · Pro)
+[권장 스펙: 경량 · Flash · 1/8 D0S1R0A0 — 단일 파일 조회]
 [권장 스펙: 현행 유지 · 3/8 — 경계 애매]
 ```
 
@@ -40,7 +46,7 @@
 
 ### 한 줄 설치 (macOS / Linux)
 
-설치된 에이전트 폴더(`~/.claude`, `~/.codex`, `~/.gemini`)를 자동 감지하고, 기존 규칙 파일을 백업한 뒤 `<!-- spec-hint:start -->` 마커 블록과 `spec-hint` 스킬을 설치합니다:
+설치된 에이전트 폴더(`~/.claude`, `~/.codex`, `~/.gemini`)를 자동 감지하고, 기존 규칙 파일을 백업한 뒤 **에이전트별 네이티브 모델명**(`Haiku·Sonnet·Opus`, `GPT-5-mini·GPT-5·GPT-5-pro`, `Flash·Flash-High·Pro`)을 반영한 `<!-- spec-hint:start -->` 마커 블록과 `spec-hint` 스킬을 설치합니다:
 
 ```bash
 # 한국어 규칙 + 스킬 설치

@@ -16,9 +16,15 @@
 </p>
 
 ```text
+# Claude Code (Haiku · Sonnet · Opus)
 [Spec Hint: low · Haiku · 1/8 D0S1R0A0 — typo & format]
-[Spec Hint: med · Sonnet · 4/8 D1S1R1A1 — scoped tests]
 [Spec Hint: high · Opus · 4/8 D1S0R2A1 · VETO — billing SQL]
+
+# Codex CLI (GPT-5-mini · GPT-5 · GPT-5-pro)
+[Spec Hint: med · GPT-5 · 4/8 D1S1R1A1 — scoped tests]
+
+# Antigravity / agy (Flash · Flash-High · Pro)
+[Spec Hint: low · Flash · 1/8 D0S1R0A0 — single-file lookup]
 [Spec Hint: keep current · 3/8 — borderline]
 ```
 
@@ -40,7 +46,7 @@ Most "model selection tips" fail because they rely on vague intuition (*"use a s
 
 ### One-line install (macOS / Linux)
 
-Auto-detects installed agent directories (`~/.claude`, `~/.codex`, `~/.gemini`), backs up existing rule files, and inserts a scoped `<!-- spec-hint:start -->` block plus the `spec-hint` skill:
+Auto-detects installed agent directories (`~/.claude`, `~/.codex`, `~/.gemini`), backs up existing rule files, inserts a scoped `<!-- spec-hint:start -->` block **tailored to each agent's native models** (`Haiku/Sonnet/Opus`, `GPT-5-mini/GPT-5/GPT-5-pro`, `Flash/Flash-High/Pro`), and installs the `spec-hint` skill:
 
 ```bash
 # English

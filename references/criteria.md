@@ -42,9 +42,9 @@ A cheap model that misses on turn 1 and needs 3 correction turns burns **more to
 
 ---
 
-## 4. Platform 3-Tier Model Reference (Short Paren-Free Names)
+## 4. Platform 3-Tier Model Reference (Strictly Native Per Agent)
 
-Use 1 short, parenthesis-free model name native to the current platform:
+Always use **only** the model names native to the current platform—never recommend another vendor's model (e.g., never mention `Opus` in Antigravity or `Flash` in Claude Code):
 
 | Platform | Tier 1: `low` / `경량` | Tier 2: `med` / `중간` | Tier 3: `high` / `풀스펙` |
 | :--- | :--- | :--- | :--- |

@@ -1,10 +1,10 @@
 ---
 name: spec-hint
 description: Pre-task DSRA 0-8 spec audit (low/med/high + VETO), weekly calibration review, and install/toggle for the spec-hint global rule.
-version: 0.2.2
+version: 0.2.3
 ---
 
-# spec-hint (v0.2.2)
+# spec-hint (v0.2.3)
 
 ## Why Hybrid (Global Rule + Skill)
 
@@ -16,7 +16,8 @@ When asked what model/effort tier to use *before* starting a task:
 
 1. Read [references/criteria.md](./references/criteria.md) and score **D**, **S**, **R**, **A** (`0–2` each, total `0–8`).
 2. Check **Hard VETO** (`R=2` or concurrency/unknown-root-cause bugs) and **Retry-Loop Guard** (<85% 1-shot confidence → bump up 1 tier).
-3. Reply with one clean, zero-inner-paren line (1 short model name, reason ≤ 5 words / 15자):
+3. Always use **only the current platform's native model names** (never recommend another vendor's model — e.g., `Haiku/Sonnet/Opus` in Claude Code, `GPT-5-mini/GPT-5/GPT-5-pro` in Codex CLI, `Flash/Flash-High/Pro` in Antigravity).
+4. Reply with one clean, zero-inner-paren line (reason ≤ 5 words / 15자):
    - `[Spec Hint: low · <Model> · X/8 D?S?R?A? — short reason]`
    - `[Spec Hint: med · <Model> · X/8 D?S?R?A? — short reason]`
    - `[Spec Hint: high · <Model> · X/8 D?S?R?A? [· VETO] — short reason]`

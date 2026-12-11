@@ -101,6 +101,21 @@ class SpecHintInstallerTests(unittest.TestCase):
                 self.assertEqual(len(backups), 1)
                 self.assertEqual(backups[0].read_text(encoding="utf-8"), orig)
 
+            claude_text = claude_rule.read_text(encoding="utf-8")
+            self.assertIn("Haiku·Sonnet·Opus", claude_text)
+            self.assertNotIn("Flash", claude_text)
+            self.assertNotIn("GPT-5", claude_text)
+
+            codex_text = codex_rule.read_text(encoding="utf-8")
+            self.assertIn("GPT-5-mini·GPT-5·GPT-5-pro", codex_text)
+            self.assertNotIn("Haiku", codex_text)
+            self.assertNotIn("Flash", codex_text)
+
+            agy_text = agy_rule.read_text(encoding="utf-8")
+            self.assertIn("Flash·Flash-High·Pro", agy_text)
+            self.assertNotIn("Sonnet", agy_text)
+            self.assertNotIn("GPT-5", agy_text)
+
             for sdir in (
                 home / ".claude" / "skills" / "spec-hint",
                 home / ".codex" / "skills" / "spec-hint",
@@ -220,6 +235,28 @@ class SpecHintInstallerTests(unittest.TestCase):
             self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
             self.assertFalse(fallback_rule.exists())
             self.assertFalse((home / ".gemini" / "skills" / "spec-hint").exists())
+
+    def test_per_agent_native_model_specialization_en(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            res = run_script(INSTALL_SH, "--home", str(home), "--agents", "all", "--lang", "en", "--rule-only")
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+            claude_text = (home / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
+            codex_text = (home / ".codex" / "AGENTS.md").read_text(encoding="utf-8")
+            agy_text = (home / ".gemini" / "GEMINI.md").read_text(encoding="utf-8")
+
+            self.assertIn("Haiku/Sonnet/Opus only", claude_text)
+            self.assertNotIn("Flash", claude_text)
+            self.assertNotIn("GPT-5", claude_text)
+
+            self.assertIn("GPT-5-mini/GPT-5/GPT-5-pro only", codex_text)
+            self.assertNotIn("Haiku", codex_text)
+            self.assertNotIn("Flash", codex_text)
+
+            self.assertIn("Flash/Flash-High/Pro only", agy_text)
+            self.assertNotIn("Sonnet", agy_text)
+            self.assertNotIn("GPT-5", agy_text)
 
 
 if __name__ == "__main__":

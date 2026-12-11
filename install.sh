@@ -263,10 +263,11 @@ done < <(resolve_agents "$AGENTS_ARG" 0)
 
 upsert_rule() {
   local target="$1"
+  local agent="$2"
   local mode="apply"
   [[ $DRY_RUN -eq 1 ]] && mode="dry-run"
 
-  python3 - "$target" "$RULE_SRC" "$NO_BACKUP" "$mode" <<'PY'
+  python3 - "$target" "$RULE_SRC" "$NO_BACKUP" "$mode" "$agent" <<'PY'
 import datetime
 import re
 import shutil
@@ -277,11 +278,27 @@ target = Path(sys.argv[1])
 rule_src = Path(sys.argv[2])
 no_backup = sys.argv[3] == "1"
 dry_run = sys.argv[4] == "dry-run"
+agent = sys.argv[5]
 
 START = "<!-- spec-hint:start -->"
 END = "<!-- spec-hint:end -->"
 
+NATIVE_EN = {
+    "claude": "Haiku/Sonnet/Opus only",
+    "codex": "GPT-5-mini/GPT-5/GPT-5-pro only",
+    "agy": "Flash/Flash-High/Pro only",
+}
+NATIVE_KO = {
+    "claude": "Haiku·Sonnet·Opus 중 1개",
+    "codex": "GPT-5-mini·GPT-5·GPT-5-pro 중 1개",
+    "agy": "Flash·Flash-High·Pro 중 1개",
+}
+
 body = rule_src.read_text(encoding="utf-8").strip()
+if agent in NATIVE_EN:
+    body = body.replace("1 native model", NATIVE_EN[agent])
+if agent in NATIVE_KO:
+    body = body.replace("현재 툴 모델 1개", NATIVE_KO[agent])
 block = f"{START}\n{body}\n{END}\n"
 
 if target.exists():
@@ -341,7 +358,7 @@ echo "Installing spec-hint (lang=$LANG_CODE, home=$TARGET_HOME)..."
 for agent in "${AGENTS_LIST[@]}"; do
   echo "[$agent]"
   if [[ $SKILL_ONLY -eq 0 ]]; then
-    upsert_rule "$(rule_path_for_agent "$agent")"
+    upsert_rule "$(rule_path_for_agent "$agent")" "$agent"
   fi
   if [[ $RULE_ONLY -eq 0 ]]; then
     install_skill "$(skill_dir_for_agent "$agent")"
