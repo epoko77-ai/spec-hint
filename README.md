@@ -1,35 +1,37 @@
 # spec-hint
 
-> **Ultra-lightweight (~110-130 tok) global rule + Agent Skill that appends a 1-line model & reasoning-effort recommendation to every AI reply**
+> **Ultra-lightweight (~160 tok) global rule + Agent Skill that scores every AI task on a quantitative DSRA 0–8 rubric (`low / med / high` + Hard VETO)**
 
 **English** · [한국어](README.ko.md)
 
-[![Turn-1: ~110 tok](https://img.shields.io/badge/Turn--1-~110_tok-10B981.svg)](#how-it-works)
+[![Turn-1: ~160 tok](https://img.shields.io/badge/Turn--1-~160_tok-10B981.svg)](#how-it-works)
+[![Rubric: DSRA 0-8 · 3 Tiers](https://img.shields.io/badge/rubric-DSRA%200--8%20%C2%B7%203%20Tiers-F59E0B.svg)](#dsra-08-rubric--3-tier-routing)
 [![Agents: Claude · Codex · agy](https://img.shields.io/badge/agents-Claude%20%C2%B7%20Codex%20%C2%B7%20agy-6366F1.svg)](#quick-install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <p align="center">
-  <img src="assets/demo.gif" alt="spec-hint 15s demo" width="840" />
+  <img src="assets/demo.gif" alt="spec-hint 18s DSRA demo" width="840" />
   <br />
-  <sub>15s demo · 1-line install, 4-axis task routing, and next-session calibration</sub>
+  <sub>18s demo · 1-line install, 3-tier DSRA scoring (low / med / high), and Hard VETO trap-case protection</sub>
 </p>
 
 ```text
-[Spec Hint: lightweight(Haiku) / low — simple formatting and single-file summary]
-[Spec Hint: full-spec(Opus) / high — cross-module dependency analysis and root-cause debugging]
-[Spec Hint: keep current — borderline]
+[Spec Hint: lightweight(Haiku / Flash) / low | 1/8 (D0·S1·R0·A0) — single-file typo & format]
+[Spec Hint: standard(Sonnet / Flash-High) / med | 4/8 (D1·S1·R1·A1) — scoped unit tests, fixed spec]
+[Spec Hint: full-spec(Opus / Pro) / high | 4/8 (D1·S0·R2·A1) · VETO:R2 — 1-line billing SQL fix]
+[Spec Hint: keep current — borderline | 3/8 (D1·S1·R1·A0) — verify shared utility callers]
 ```
 
 ---
 
 ## Why `spec-hint`?
 
-When using AI coding assistants, it is easy to burn top-tier quota on trivial lookups—or worse, downgrade to a fast model on architecture or debugging and waste turns in retry loops.
+Most "model selection tips" fail because they rely on vague intuition (*"use a small model for short tasks"*). In practice, **short tasks can be catastrophic** (a 1-line `WHERE` clause in SQL) while **long tasks can be trivial** (converting 500 lines of JSON to YAML).
 
-`spec-hint` acts as **training wheels for model selection**:
-- **Zero Quality Loss**: Never skips verification, cuts reasoning, or drops details on hard tasks.
-- **Tiny Turn-1 Footprint**: Only **3 bullet points (~110–130 tokens)** in your global rule.
-- **Hybrid Design**: Uses a **passive global rule** for the always-on 1-line footer, paired with an **active Agent Skill (`SKILL.md`)** loaded only on demand for pre-task spec audits and toggling.
+`spec-hint` replaces guesswork with a **DSRA 0–8 quantitative rubric**, **3-tier routing (`low / med / high`)**, and a **Hard VETO safety gate**:
+- **Zero Quality Loss**: Hard VETO forces `full-spec / high` on security, auth, billing, DB, concurrency, or irreversible changes regardless of total score.
+- **Retry-Loop Economics**: If 1-shot success confidence on a lower tier is `<85%`, it bumps up 1 tier—because 3 failed cheap turns cost more than 1 clean shot.
+- **Tiny Turn-1 Footprint**: Only **4 bullet points (~160 tokens)** in your global rule; the full matrix and trap cases live in an on-demand Agent Skill (`SKILL.md`).
 - **1-Command Clean Uninstall**: Remove the footer in seconds once your intuition is calibrated after 1–2 weeks.
 
 ---
@@ -76,52 +78,57 @@ curl -fsSL https://raw.githubusercontent.com/epoko77-ai/spec-hint/main/uninstall
 
 ---
 
+## DSRA 0–8 Rubric & 3-Tier Routing
+
+Every task is scored `0–2` across four axes (**maximum 8 points**):
+
+| Axis | `0` (Minimal) | `1` (Moderate) | `2` (High / Critical) |
+| :--- | :--- | :--- | :--- |
+| **D — Depth** | 1-step lookup or mechanical edit | 2–3 step scoped implementation | Root-cause tracing or architecture trade-offs |
+| **S — Scope** | Isolated single file / snippet | 2–3 files or caller/test checks | Shared interface, cross-module, heavy context |
+| **R — Risk** | Obvious error; 1-sec rollback | Caught by compiler or unit tests | Silent bug, security, auth, billing, DB, irreversible |
+| **A — Ambiguity** | Exact spec & paths given | Minor local conventions open | Open-ended design & edge-case definition |
+
+### 3-Tier Thresholds + Hard VETO
+- **`0–2 / 8`** (every axis ≤ 1) → **`lightweight / low`** *(Haiku / mini / Flash)*
+- **`3–4 / 8`** (no VETO) → **`standard / med`** *(Sonnet / standard / Flash-High)*
+- **`5–8 / 8` OR Hard VETO** → **`full-spec / high`** *(Opus / pro / Pro)*
+- **Uncertain** → **`keep current — borderline`**
+- **Hard VETO**: **`R=2`** (security, auth, billing, DB, irreversible external state) or **concurrency / unknown-root-cause bugs** force `full-spec / high` regardless of score sum.
+
+---
+
+## Trap Cases (Why Length ≠ Difficulty)
+
+| Task | Naive Guess | DSRA Score | Actual Verdict |
+| :--- | :--- | :--- | :--- |
+| *Fix 1-line `WHERE` in `billing_cleanup.sql`* | Looks tiny → `low` | `4/8 (D1·S0·R2·A1)` · **`VETO:R2`** | **`full-spec / high`** |
+| *Convert 500-line JSON to sorted YAML* | Looks huge → `high` | `0/8 (D0·S0·R0·A0)` | **`lightweight / low`** |
+| *Change 1 arg in shared `auth.ts` (18 callers)* | Looks 1-file → `low` | `6/8 (D1·S2·R2·A1)` · **`VETO:R2`** | **`full-spec / high`** |
+| *Add unit tests for fixed `formatInvoice()`* | Unclear | `4/8 (D1·S1·R1·A1)` | **`standard / med`** |
+
+See [references/criteria.md](references/criteria.md) for the complete platform tier table and anti-patterns.
+
+---
+
 ## How It Works
 
-### 1. Passive Global Rule vs. Active Skill
-- **Agent Skills (`SKILL.md`)** use progressive disclosure—the model only reads them when explicitly triggered. A pure skill alone will not appear at the bottom of every reply.
-- **Global Rules (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`)** load into every conversation automatically.
-- `spec-hint` puts the **3-line post-task footer rule** in your global rule (~110–130 tokens) and keeps the **4-axis rubric, platform tier table, and pre-task audit workflow** inside `SKILL.md` + `references/criteria.md` so you pay zero Turn-1 bloat for reference docs.
+- **Passive Global Rule + Active Skill**: Skills (`SKILL.md`) load only when triggered, so the 4-line scoring footer lives in your global rule (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md`), while detailed criteria and pre-task audits live in the on-demand skill.
+- **Prompt Cache Safety**: Never swap models mid-session (it breaks the prompt cache prefix). Use the DSRA footer to choose the right tier when opening your **next fresh session** on similar work.
 
-### 2. Calibration Loop & Prompt Cache Safety
-At the end of each non-chitchat task, the model evaluates the task it just completed and appends ~20 tokens (`[Spec Hint: ...]`).
-- Observe the pattern for 1–2 weeks to build accurate intuition for your own workload.
-- **Do not swap models mid-session** unless stuck—changing models or rules mid-conversation invalidates the prompt cache prefix. Use the hint to pick the right tier when opening your **next fresh session**.
-
----
-
-## The 4-Axis Decision Rubric
-
-| Axis | `lightweight / low` | `full-spec / high` |
-| :--- | :--- | :--- |
-| **1. Reasoning depth** | Direct 1–2 step answer | Multi-step hypotheses, trade-offs, root-cause tracing |
-| **2. Context scope** | Single file or short snippet | Cross-module dependencies, multi-file edits |
-| **3. Failure cost** | Obvious mistakes, cheap to fix | Silent bugs, security/data/billing risk, costly rework |
-| **4. Requirement clarity** | Explicit, mechanical execution | Ambiguous goal requiring architecture or judgment |
-
-- **Any axis high** → `full-spec / high`
-- **All four light** → `lightweight / low`
-- **Mixed or uncertain** → `keep current — borderline`
-
-See [references/criteria.md](references/criteria.md) for concrete task examples and platform-specific model tier names (Claude Code, Codex CLI, Antigravity, Cursor, Web).
-
----
-
-## Using the Skill On-Demand
-
-Once installed, ask your agent naturally:
-- *"Check spec-hint before we start: what tier does this refactoring need?"* (runs a pre-task 4-axis audit)
-- *"Customize spec-hint to use 3 tiers (low / medium / high)"*
-- *"Turn off the spec-hint footer"* (runs `./uninstall.sh --rule-only`)
+### Using the Skill On-Demand
+- *"Check spec-hint DSRA score before we start: what tier does this migration need?"*
+- *"Review my recent tasks with spec-hint and summarize my low/med/high presets."*
+- *"Turn off the spec-hint footer"* (`./uninstall.sh --rule-only`)
 
 ---
 
 ## Safety & Rollback
 
-- **Marker-scoped edits**: Only touches content between `<!-- spec-hint:start -->` and `<!-- spec-hint:end -->`. Your existing rules are never overwritten or reformatted.
+- **Marker-scoped edits**: Only touches content between `<!-- spec-hint:start -->` and `<!-- spec-hint:end -->`. Existing rules are preserved verbatim.
 - **Automatic backups**: Creates `<rule_file>.spec-hint.bak.<timestamp>` before modifying any existing rule file (skip with `--no-backup`).
 - **Symlink protection**: Never overwrites or deletes the target of a symlinked skill directory.
-- **Re-run safe**: Running `install.sh` repeatedly or switching languages (`--lang ko` ↔ `--lang en`) updates the single marker block in-place.
+- **Re-run safe**: Repeated runs or `--lang ko` ↔ `--lang en` switches update the single marker block in-place.
 
 ---
 

@@ -25,12 +25,18 @@ class SpecHintInstallerTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, msg=f"bash -n failed for {script}: {res.stderr}")
 
     def test_token_footprint_budget(self) -> None:
-        ko_size = (REPO_ROOT / "rules" / "spec-hint.ko.md").stat().st_size
-        en_size = (REPO_ROOT / "rules" / "spec-hint.en.md").stat().st_size
+        ko_text = (REPO_ROOT / "rules" / "spec-hint.ko.md").read_text(encoding="utf-8")
+        en_text = (REPO_ROOT / "rules" / "spec-hint.en.md").read_text(encoding="utf-8")
+        ko_size = len(ko_text.encode("utf-8"))
+        en_size = len(en_text.encode("utf-8"))
         skill_size = (REPO_ROOT / "SKILL.md").stat().st_size
-        self.assertLess(ko_size, 1200)
-        self.assertLess(en_size, 1200)
-        self.assertLess(skill_size, 2500)
+        self.assertLess(ko_size, 1600)
+        self.assertLess(en_size, 1500)
+        self.assertLess(skill_size, 3000)
+        self.assertIn("DSRA", ko_text)
+        self.assertIn("VETO", ko_text)
+        self.assertIn("DSRA", en_text)
+        self.assertIn("VETO", en_text)
 
     def test_dry_run_no_mutation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,6 +88,8 @@ class SpecHintInstallerTests(unittest.TestCase):
                 self.assertIn("<!-- spec-hint:start -->", text)
                 self.assertIn("<!-- spec-hint:end -->", text)
                 self.assertIn("권장 스펙 메모", text)
+                self.assertIn("DSRA", text)
+                self.assertIn("VETO", text)
                 backups = list(path.parent.glob(f"{path.name}.spec-hint.bak.*"))
                 self.assertEqual(len(backups), 1)
                 self.assertEqual(backups[0].read_text(encoding="utf-8"), orig)
@@ -106,6 +114,8 @@ class SpecHintInstallerTests(unittest.TestCase):
             text1 = claude_rule.read_text(encoding="utf-8")
             self.assertEqual(text1.count("<!-- spec-hint:start -->"), 1)
             self.assertIn("Spec Hint", text1)
+            self.assertIn("DSRA", text1)
+            self.assertIn("VETO", text1)
 
             res2 = run_script(INSTALL_SH, "--home", str(home), "--lang", "ko", "--no-backup")
             self.assertEqual(res2.returncode, 0, msg=res2.stderr)
